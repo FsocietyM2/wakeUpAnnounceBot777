@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WakeUp Store - Premium Account Sell</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #06030e;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        .neo-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        .glass-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #818cf8;
+            box-shadow: 0 0 20px rgba(129, 140, 248, 0.15);
+        }
+        .premium-navbar {
+            border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        img {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            pointer-events: none;
+        }
+        .nav-game-btn img {
+            filter: grayscale(100%) opacity(35%);
+            transform: scale(0.95);
+            border: 2px solid transparent;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        .nav-game-btn.active img {
+            filter: grayscale(0%) opacity(100%);
+            transform: scale(1.12);
+            border-color: rgba(129, 140, 248, 0.8);
+            box-shadow: 0 0 20px rgba(129, 140, 248, 0.6);
+        }
+        .slide-panel {
+            transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+            opacity: 1;
+            transform: translateX(0);
+            visibility: visible;
+        }
+        .slide-panel.slide-hidden {
+            opacity: 0;
+            transform: translateX(20px);
+            position: absolute;
+            visibility: hidden;
+            pointer-events: none;
+            width: 100%;
+        }
+        .slide-panel.slide-left {
+            opacity: 0;
+            transform: translateX(-20px);
+            position: absolute;
+            visibility: hidden;
+            pointer-events: none;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen p-4 flex flex-col items-center justify-start pb-44">
+
+    <div class="neo-glow top-[-50px] left-[-50px]"></div>
+    <div class="neo-glow bottom-[100px] right-[-50px] opacity-60"></div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white/5 backdrop-blur-2xl border border-white/10 p-6 rounded-3xl flex flex-col items-center space-y-3 shadow-2xl w-36 h-36 justify-center text-center">
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-400"></i>
+            <span id="loadingOverlayText" class="text-xs font-bold tracking-wide text-gray-300 mt-2">Yuborilmoqda...</span>
+        </div>
+    </div>
+
+    <!-- ХЕДЕР С АВАТАРКОЙ -->
+    <div class="w-full max-w-md flex justify-between items-center mb-6 bg-white/5 p-3 rounded-2xl border border-white/5 backdrop-blur-xl shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div id="tg-avatar-container" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center overflow-hidden shadow-lg shadow-indigo-500/20 border border-white/10">
+                <i id="tg-avatar-icon" class="fa-solid fa-user text-sm text-white"></i>
+                <img id="tg-avatar-img" class="w-full h-full object-cover hidden" alt="avatar" draggable="false">
+            </div>
+            <span id="tg-username" class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 via-purple-100 to-white">@Guest</span>
+        </div>
+        <button type="button" onclick="toggleModal('settingsModal', true)" class="w-10 h-10 bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl flex items-center justify-center text-gray-300 transition active:scale-90">
+            <i class="fa-solid fa-sliders text-sm"></i>
+        </button>
+    </div>
+
+    <!-- ТИТУЛЫ И ШАГИ -->
+    <div class="text-center mb-5">
+        <h1 id="lang-main-title" class="text-2xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+            AKKAUNT SOTISH
+        </h1>
+        <div class="inline-flex items-center space-x-1.5 mt-1 bg-white/5 px-2.5 py-1 rounded-full border border-white/5">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+            <p id="step-desc" class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">O'yinni tanlang va ma'lumotlarni to'ldiring (1/2)</p>
+        </div>
+    </div>
+
+    <!-- ОСНОВНАЯ ФОРМА -->
+    <form id="accountForm" onsubmit="handleFormSubmit(event)" class="w-full max-w-md glass-card rounded-3xl p-5 space-y-5 relative overflow-hidden">
+        
+        <!-- ШАГ 1 -->
+        <div id="step-1" class="slide-panel space-y-4">
+            <div>
+                <label id="lbl-nik" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🔖 Nik</label>
+                <input type="text" id="nik" required placeholder="User123" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+            </div>
+
+            <div class="relative min-h-[180px]">
+                <!-- BRAWL STARS -->
+                <div id="fields-brawl" class="slide-panel space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-bs-kubok" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🏆 Kubok</label>
+                            <input type="number" id="bs_kubok" placeholder="35000" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-bs-gems" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">💎 Gems</label>
+                            <input type="number" id="bs_gems" placeholder="150" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-bs-titul" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">⭐️ Titullar (soni)</label>
+                            <input type="number" id="bs_titul" placeholder="3" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-bs-brawler" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🥷 Brawlerlar</label>
+                            <input type="number" id="bs_brawler" placeholder="78" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label id="lbl-bs-giper" class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">⚡️ Giperzaryad</label>
+                            <input type="number" id="bs_giperzaryad" placeholder="12" class="w-full glass-input rounded-xl px-3 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-bs-bp" class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🎫 Brawl Pass</label>
+                            <input type="number" id="bs_bp" placeholder="4" class="w-full glass-input rounded-xl px-3 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-bs-bp-plus" class="block text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🎫 BP Plus</label>
+                            <input type="number" id="bs_bp_plus" placeholder="2" class="w-full glass-input rounded-xl px-3 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PUBG MOBILE -->
+                <div id="fields-pubg" class="slide-panel slide-hidden space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-pubg-lvl" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">📈 Level (Daraja)</label>
+                            <input type="number" id="pubg_lvl" placeholder="75" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-pubg-rank" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🏆 Rang (Rank)</label>
+                            <input type="text" id="pubg_rank" placeholder="As-Master" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label id="lbl-pubg-rp" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🎫 Royal Pass (RP)</label>
+                        <input type="text" id="pubg_rp" placeholder="M1-M22, A1 full" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                    </div>
+                </div>
+
+                <!-- CLASH OF CLANS -->
+                <div id="fields-coc" class="slide-panel slide-hidden space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-coc-th" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Castle Meriya (TH)</label>
+                            <input type="number" id="coc_th" placeholder="15" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label id="lbl-coc-lvl" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">📈 Level</label>
+                            <input type="number" id="coc_lvl" placeholder="210" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label id="lbl-coc-heroes" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🥷 Qahramonlar (Heroes Lvl)</label>
+                        <input type="text" id="coc_heroes" placeholder="BK: 80 / AQ: 85" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="goToStep(2)" id="btn-next" class="w-full mt-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-3.5 px-4 rounded-xl text-xs uppercase tracking-wider transition transform active:scale-95 shadow-xl shadow-indigo-500/10 text-center">
+                Ma'lumotlarni to'ldirdim (Keyingisi) →
+            </button>
+        </div>
+
+        <!-- ШАГ 2 -->
+        <div id="step-2" class="slide-panel slide-hidden space-y-4">
+            <div>
+                <label id="lbl-skinlar" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">👨‍🎤 Skinlar / Qo'shimcha</label>
+                <textarea id="skinlar" rows="3" placeholder="Asosiy qimmatbaho narsalarni yozing..." class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none resize-none"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label id="lbl-narxi" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">💸 Narxi</label>
+                    <input type="text" id="narxi" required placeholder="50 000 UZS" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none font-bold text-green-400">
+                </div>
+                <div>
+                    <label id="lbl-murojaat" class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">🤝 Tg murojaat</label>
+                    <input type="text" id="tg_murojaat" required placeholder="@username" class="w-full glass-input rounded-xl px-3.5 py-3 text-sm outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-2">
+                <button type="button" onclick="goToStep(1)" id="btn-back" class="col-span-1 bg-white/5 border border-white/5 hover:bg-white/10 text-gray-300 font-bold py-3.5 rounded-xl text-[10px] uppercase tracking-wider transition active:scale-95">
+                    ← Orqaga
+                </button>
+                <button type="submit" id="btn-submit" class="col-span-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider transition transform active:scale-95 shadow-xl shadow-emerald-500/10">
+                    Tasdiqlash va yuborish
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- КНОПКА ИНСТРУКЦИИ -->
+    <button type="button" onclick="toggleModal('instructionsModal', true)" id="btn-how-to-use" class="premium-navbar fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[190px] bg-indigo-950/50 backdrop-blur-2xl rounded-full py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-indigo-200 transition active:scale-95 z-40 flex items-center justify-center space-x-1.5">
+        <i class="fa-solid fa-circle-question text-indigo-400"></i>
+        <span id="txt-how-to-use">Qanday foydalanish?</span>
+    </button>
+
+    <!-- НИЖНИЙ НАВИГАЦИОННЫЙ БАР -->
+    <div id="bottom-navbar" class="premium-navbar fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[280px] bg-black/60 backdrop-blur-2xl rounded-2xl p-2 flex justify-around items-center z-40">
+        <button type="button" onclick="selectGame('brawl')" id="nav-brawl" class="nav-game-btn active flex items-center justify-center py-0.5">
+            <img src="https://i.scdn.co/image/ab6761610000e5ebf7b952107c126c561c52171e" class="w-10 h-10 rounded-xl object-cover" alt="Brawl Stars" draggable="false">
+        </button>
+        <button type="button" onclick="selectGame('pubg')" id="nav-pubg" class="nav-game-btn flex items-center justify-center py-0.5 border-x border-white/5 px-4">
+            <img src="https://img.utdstc.com/icon/ad3/e98/ad3e98abe9de44760d7dfe5f65cd833bd059c163c3cdbe5a8703c2e35a5bb02f:600" class="w-10 h-10 rounded-xl object-cover" alt="PUBG Mobile" draggable="false">
+        </button>
+        <button type="button" onclick="selectGame('coc')" id="nav-coc" class="nav-game-btn flex items-center justify-center py-0.5">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR25TlNh8ve7ot5SIbP9nwgGNygwmb6g2dxFQ&s" class="w-10 h-10 rounded-xl object-cover" alt="Clash of Clans" draggable="false">
+        </button>
+    </div>
+
+    <!-- ОКНО НАСТРОЕК -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-card max-w-sm w-full rounded-3xl p-5 space-y-5 max-h-[85vh] overflow-y-auto transform scale-95 transition-all duration-300 border border-white/10 shadow-2xl">
+            
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-gears text-indigo-400 text-sm"></i>
+                    <h3 id="modal-title" class="font-black text-xs text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300 tracking-widest uppercase">SOZLAMALAR</h3>
+                </div>
+                <button onclick="toggleModal('settingsModal', false)" class="text-gray-400 hover:text-white bg-white/5 w-7 h-7 rounded-lg flex items-center justify-center transition active:scale-90"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+
+            <div class="space-y-2 bg-white/5 p-3 rounded-2xl border border-white/5">
+                <p id="modal-lang-lbl" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                    <i class="fa-solid fa-language text-indigo-400"></i> Til / Язык
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="changeLanguage('uz')" id="lang-uz-btn" class="py-2 rounded-xl text-xs font-bold transition-all duration-300">
+                        Uzb
+                    </button>
+                    <button type="button" onclick="changeLanguage('ru')" id="lang-ru-btn" class="py-2 rounded-xl text-xs font-bold transition-all duration-300">
+                        Ru
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 text-xs text-gray-300">
+                <p id="modal-info-lbl" class="font-bold text-[10px] text-indigo-400 uppercase tracking-wider mb-0.5">📌 TEZKOR SILKALAR:</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="https://t.me/otzviWakeup72" target="_blank" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl border border-white/5 flex flex-col justify-between space-y-1 transition active:scale-95">
+                        <i class="fa-solid fa-comment-bookmark text-indigo-400 text-base"></i>
+                        <span class="text-[10px] font-bold text-gray-200">Isbotlar / Отзывы</span>
+                        <span class="text-[9px] text-gray-500">@otzviWakeup72</span>
+                    </a>
+                    <a href="https://t.me/WAKEUP_GARANT" target="_blank" class="bg-white/5 hover:bg-white/10 p-3 rounded-xl border border-white/5 flex flex-col justify-between space-y-1 transition active:scale-95">
+                        <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
+                        <span class="text-[10px] font-bold text-gray-200">Garant / Гарант</span>
+                        <span class="text-[9px] text-gray-500">@WAKEUP_GARANT</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative bg-gradient-to-br from-slate-900 via-purple-950 to-indigo-950 border border-white/10 p-4 rounded-2xl shadow-xl overflow-hidden group select-none">
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="bg-amber-400/20 w-8 h-6 rounded-md border border-amber-400/30 flex items-center justify-center">
+                        <div class="grid grid-cols-2 gap-0.5 w-5">
+                            <div class="h-1 bg-amber-400/40 rounded-sm"></div>
+                            <div class="h-1 bg-amber-400/40 rounded-sm"></div>
+                        </div>
+                    </div>
+                    <span class="text-[9px] font-black tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">UZCARD</span>
+                </div>
+                <p class="font-mono font-bold tracking-widest text-center text-sm text-white select-all bg-black/40 py-2 rounded-lg border border-white/5 cursor-pointer active:bg-black/60 transition">
+                    5614 6812 5346 3321
+                </p>
+                <div class="flex justify-between items-center mt-3">
+                    <span id="modal-card-holder" class="text-[9px] text-gray-400 uppercase font-medium">ℹ️ Gulandom Majidova</span>
+                    <i class="fa-solid fa-building-columns text-gray-500 text-xs"></i>
+                </div>
+            </div>
+
+            <div id="modal-warning-box" class="text-[10px] text-amber-300 space-y-1 bg-amber-950/20 p-3 rounded-xl border border-amber-500/10 hidden"></div>
+
+            <button type="button" onclick="toggleModal('settingsModal', false)" id="modal-close-btn" class="w-full bg-white/5 hover:bg-white/10 text-gray-300 font-bold py-3 rounded-xl text-xs uppercase tracking-wider transition border border-white/5">
+                Yopish
+            </button>
+        </div>
+    </div>
+
+    <!-- ОКНО ИНСТРУКЦИИ -->
+    <div id="instructionsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-card max-w-sm w-full rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto transform scale-95 transition-all duration-300 border border-white/10 shadow-2xl">
+            
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-book-open text-indigo-400 text-sm"></i>
+                    <h3 id="ins-title" class="font-black text-xs text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300 tracking-widest uppercase">INFO</h3>
+                </div>
+                <button onclick="toggleModal('instructionsModal', false)" class="text-gray-400 hover:text-white bg-white/5 w-7 h-7 rounded-lg flex items-center justify-center transition active:scale-90"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+
+            <div class="space-y-3 text-xs leading-relaxed text-gray-300">
+                <div class="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-2">
+                    <p id="ins-p1"></p>
+                    <p id="ins-p2"></p>
+                </div>
+
+                <div class="bg-red-500/10 border border-red-500/20 p-3.5 rounded-xl text-red-300 space-y-1.5 shadow-lg shadow-red-500/5">
+                    <div class="flex items-center space-x-2 text-red-400 font-bold text-[11px] uppercase tracking-wider">
+                        <i class="fa-solid fa-triangle-exclamation animate-pulse"></i>
+                        <span id="ins-warn-title"></span>
+                    </div>
+                    <p id="ins-warn-text" class="text-[11px] font-medium"></p>
+                </div>
+            </div>
+
+            <button type="button" onclick="toggleModal('instructionsModal', false)" id="ins-close-btn" class="w-full bg-white/5 hover:bg-white/10 text-gray-300 font-bold py-3 rounded-xl text-xs uppercase tracking-wider transition border border-white/5">
+                Yopish
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        const user = tg.initDataUnsafe?.user;
+        if (user) {
+            document.getElementById('tg-username').innerText = user.username ? `@${user.username}` : `${user.first_name}`;
+            if (user.photo_url) {
+                document.getElementById('tg-avatar-icon').classList.add('hidden');
+                const img = document.getElementById('tg-avatar-img');
+                img.src = user.photo_url;
+                img.classList.remove('hidden');
+            }
+        }
+
+        let currentGame = 'brawl';
+        let currentLang = 'uz';
+
+        const langData = {
+            uz: {
+                mainTitle: "AKKAUNT SOTISH",
+                step1: "O'yinni tanlang va ma'lumotlarni to'ldiring (1/2)",
+                step2: "Qo'shimcha ma'lumotlarni to'ldiring (2/2)",
+                nik: "🔖 Nik",
+                bsKubok: "🏆 Kubok",
+                bsGems: "💎 Gems",
+                bsTitul: "⭐️ Titullar (soni)",
+                bsBrawler: "🥷 Brawlerlar",
+                bsGiper: "⚡️ Giperzaryad",
+                bsBp: "🎫 Brawl Pass",
+                bsBpPlus: "🎫 BP Plus",
+                pubgLvl: "📈 Level (Daraja)",
+                pubgRank: "🏆 Rang (Rank)",
+                pubgRp: "🎫 Royal Pass (RP)",
+                cocTh: "Castle Meriya (TH)",
+                cocLvl: "📈 Level",
+                cocHeroes: "🥷 Qahramonlar (Heroes Lvl)",
+                skinlar: "👨‍🎤 Skinlar / Qo'shimcha",
+                narxi: "💸 Narxi",
+                murojaat: "🤝 Tg murojaat",
+                btnNext: "Ma'lumotlarni to'ldirdim (Keyingisi) →",
+                btnSubmit: "Tasdiqlash va yuborish",
+                btnBack: "← Orqaga",
+                modalTitle: "⚙️ SOZLAMALAR",
+                modalLang: "Til / Язык",
+                modalInfo: "📌 TEZKOR SILKALAR:",
+                modalClose: "Yopish",
+                btnHowTo: "Qanday foydalanish?",
+                insTitle: "📖 BOTDAN FOYDALANISH",
+                insP1: "<b>WakeUp Store</b> — bu o'yin akkauntlarini tez va xavfsiz sotish uchun mo'ljallangan mini-app platformadir.",
+                insP2: "Siz bir necha bosqichda akkauntingiz xarakteristikalarini to'ldirasiz, narxni yozasiz va tasdiqlash tugmasini bosasiz.",
+                insWarnTitle: "⚠️ DIQQAT / MUHIM",
+                insWarnText: "Platformada har bir e'lon joylashtirish PULLIK hisoblanadi! To'lov amalga oshirilib, chek tekshirilgandan so'ng e'loningiz kanalga chiqariladi.",
+                sending: "Yuborilmoqda...",
+                pNik: "User123", pKubok: "35000", pGems: "150", pTitul: "3", pBrawler: "78", pGiper: "12", pBp: "4", pBpPlus: "2",
+                pLvl: "75", pRank: "As-Master", pRp: "M1-M22, A1 full", pTh: "15", pCocLvl: "210", pHeroes: "BK: 80 / AQ: 85",
+                pSkinlar: "Asosiy qimmatbaho narsalarni yozing...", pNarxi: "50 000 UZS", pMurojaat: "@username"
+            },
+            ru: {
+                mainTitle: "ПРОДАЖА АККАУНТА",
+                step1: "Выберите игру и заполните данные (1/2)",
+                step2: "Заполните дополнительные данные (2/2)",
+                nik: "🔖 Никнейм",
+                bsKubok: "🏆 Кубки",
+                bsGems: "💎 Гемы",
+                bsTitul: "⭐️ Титулы (кол-во)",
+                bsBrawler: "🥷 Браулеры",
+                bsGiper: "⚡️ Гиперзаряды",
+                bsBp: "🎫 Brawl Pass",
+                bsBpPlus: "🎫 BP Plus",
+                pubgLvl: "📈 Уровень (Level)",
+                pubgRank: "🏆 Ранг (Rank)",
+                pubgRp: "🎫 Рояль Пасс (RP)",
+                cocTh: "🏰 Ратуша (Town Hall)",
+                cocLvl: "📈 Уровень аккаунта",
+                cocHeroes: "🥷 Уровень Героев (Heroes)",
+                skinlar: "👨‍🎤 Скины / Дополнительно",
+                narxi: "💸 Цена",
+                murojaat: "🤝 Тг для связи",
+                btnNext: "Данные заполнил (Далее) →",
+                btnSubmit: "Подтвердить и отправить",
+                btnBack: "← Назад",
+                modalTitle: "⚙️ НАСТРОЙКИ",
+                modalLang: "Язык / Til",
+                modalInfo: "📌 БЫСТРЫЕ ССЫЛКИ:",
+                modalClose: "Закрыть",
+                btnHowTo: "Как использовать?",
+                insTitle: "📖 КАК ПОЛЬЗОВАТЬСЯ БОТОМ",
+                insP1: "<b>WakeUp Store</b> — это продвинутая мини-апп платформа для безопасной и быстрой продажи игровых аккаунтов.",
+                insP2: "Вы в несколько шагов заполняете характеристики аккаунта, указываете цену и нажимаете кнопку подтверждения.",
+                insWarnTitle: "⚠️ ВНИМАНИЕ / ВАЖНО",
+                insWarnText: "Размещение каждого объявления на платформе является ПЛАТНЫМ! После отправки заявки, администратор проверяет чек оплаты, и ваше объявление публикуется в официальном канале.",
+                sending: "Отправка...",
+                pNik: "Игрок123", pKubok: "35000", pGems: "150", pTitul: "3", pBrawler: "78", pGiper: "12", pBp: "4", pBpPlus: "2",
+                pLvl: "75", pRank: "Ас-Мастер", pRp: "M1-M22, A1 фулл", pTh: "15", pCocLvl: "210", pHeroes: "БК: 80 / Королева: 85",
+                pSkinlar: "Напишите основные ценные вещи...", pNarxi: "50 000 сум", pMurojaat: "@username"
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const t = langData[lang];
+
+            document.getElementById('lang-main-title').innerText = t.mainTitle;
+            
+            const isStep2 = document.getElementById('step-1').classList.contains('slide-hidden');
+            document.getElementById('step-desc').innerText = isStep2 ? t.step2 : t.step1;
+            
+            document.getElementById('lbl-nik').innerText = t.nik;
+            document.getElementById('lbl-bs-kubok').innerText = t.bsKubok;
+            document.getElementById('lbl-bs-gems').innerText = t.bsGems;
+            document.getElementById('lbl-bs-titul').innerText = t.bsTitul;
+            document.getElementById('lbl-bs-brawler').innerText = t.bsBrawler;
+            document.getElementById('lbl-bs-giper').innerText = t.bsGiper;
+            document.getElementById('lbl-bs-bp').innerText = t.bsBp;
+            document.getElementById('lbl-bs-bp-plus').innerText = t.bsBpPlus;
+            document.getElementById('lbl-pubg-lvl').innerText = t.pubgLvl;
+            document.getElementById('lbl-pubg-rank').innerText = t.pubgRank;
+            document.getElementById('lbl-pubg-rp').innerText = t.pubgRp;
+            document.getElementById('lbl-coc-th').innerText = t.cocTh;
+            document.getElementById('lbl-coc-lvl').innerText = t.cocLvl;
+            document.getElementById('lbl-coc-heroes').innerText = t.cocHeroes;
+            document.getElementById('lbl-skinlar').innerText = t.skinlar;
+            document.getElementById('lbl-narxi').innerText = t.narxi;
+            document.getElementById('lbl-murojaat').innerText = t.murojaat;
+
+            document.getElementById('btn-next').innerText = t.btnNext;
+            document.getElementById('btn-submit').innerText = t.btnSubmit;
+            document.getElementById('btn-back').innerText = t.btnBack;
+
+            document.getElementById('modal-title').innerText = t.modalTitle;
+            document.getElementById('modal-lang-lbl').innerHTML = `<i class="fa-solid fa-language text-indigo-400"></i> ${t.modalLang}`;
+            document.getElementById('modal-info-lbl').innerText = t.modalInfo;
+            document.getElementById('modal-close-btn').innerText = t.modalClose;
+
+            document.getElementById('txt-how-to-use').innerText = t.btnHowTo;
+            document.getElementById('ins-title').innerText = t.insTitle;
+            document.getElementById('ins-p1').innerHTML = t.insP1;
+            document.getElementById('ins-p2').innerHTML = t.insP2;
+            document.getElementById('ins-warn-title').innerText = t.insWarnTitle;
+            document.getElementById('ins-warn-text').innerText = t.insWarnText;
+            document.getElementById('ins-close-btn').innerText = t.modalClose;
+            document.getElementById('loadingOverlayText').innerText = t.sending;
+
+            document.getElementById('nik').placeholder = t.pNik;
+            document.getElementById('bs_kubok').placeholder = t.pKubok;
+            document.getElementById('bs_gems').placeholder = t.pGems;
+            document.getElementById('bs_titul').placeholder = t.pTitul;
+            document.getElementById('bs_brawler').placeholder = t.pBrawler;
+            document.getElementById('bs_giperzaryad').placeholder = t.pGiper;
+            document.getElementById('bs_bp').placeholder = t.pBp;
+            document.getElementById('bs_bp_plus').placeholder = t.pBpPlus;
+            document.getElementById('pubg_lvl').placeholder = t.pLvl;
+            document.getElementById('pubg_rank').placeholder = t.pRank;
+            document.getElementById('pubg_rp').placeholder = t.pRp;
+            document.getElementById('coc_th').placeholder = t.pTh;
+            document.getElementById('coc_lvl').placeholder = t.pCocLvl;
+            document.getElementById('coc_heroes').placeholder = t.pHeroes;
+            document.getElementById('skinlar').placeholder = t.pSkinlar;
+            document.getElementById('narxi').placeholder = t.pNarxi;
+            document.getElementById('tg_murojaat').placeholder = t.pMurojaat;
+
+            if (lang === 'uz') {
+                document.getElementById('lang-uz-btn').className = "py-2 rounded-xl text-xs font-bold transition-all duration-300 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
+                document.getElementById('lang-ru-btn').className = "py-2 rounded-xl text-xs font-bold transition-all duration-300 bg-white/5 text-gray-400 hover:bg-white/10";
+            } else {
+                document.getElementById('lang-ru-btn').className = "py-2 rounded-xl text-xs font-bold transition-all duration-300 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30";
+                document.getElementById('lang-uz-btn').className = "py-2 rounded-xl text-xs font-bold transition-all duration-300 bg-white/5 text-gray-400 hover:bg-white/10";
+            }
+        }
+
+        function selectGame(game) {
+            currentGame = game;
+            const games = ['brawl', 'pubg', 'coc'];
+            
+            games.forEach(g => {
+                const navBtn = document.getElementById(`nav-${g}`);
+                const fields = document.getElementById(`fields-${g}`);
+                
+                if (g === game) {
+                    navBtn.classList.add('active');
+                    fields.classList.remove('slide-hidden');
+                } else {
+                    navBtn.classList.remove('active');
+                    fields.classList.add('slide-hidden');
+                }
+            });
+        }
+
+        function goToStep(step) {
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+            const desc = document.getElementById('step-desc');
+            const t = langData[currentLang];
+
+            if (step === 2) {
+                if (!document.getElementById('nik').reportValidity()) return;
+                step1.classList.add('slide-left');
+                step2.classList.remove('slide-hidden');
+                desc.innerText = t.step2;
+            } else {
+                step1.classList.remove('slide-left');
+                step2.classList.add('slide-hidden');
+                desc.innerText = t.step1;
+            }
+        }
+
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('.glass-card');
+            if (show) {
+                modal.classList.remove('pointer-events-none', 'opacity-0');
+                content.classList.remove('scale-95');
+            } else {
+                modal.classList.add('pointer-events-none', 'opacity-0');
+                content.classList.add('scale-95');
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.remove('pointer-events-none', 'opacity-0');
+
+            const formData = {
+                game: currentGame,
+                nik: document.getElementById('nik').value,
+                skinlar: document.getElementById('skinlar').value,
+                narxi: document.getElementById('narxi').value,
+                tg_murojaat: document.getElementById('tg_murojaat').value
+            };
+
+            if (currentGame === 'brawl') {
+                formData.bs_kubok = document.getElementById('bs_kubok').value;
+                formData.bs_gems = document.getElementById('bs_gems').value;
+                formData.bs_titul = document.getElementById('bs_titul').value;
+                formData.bs_brawler = document.getElementById('bs_brawler').value;
+                formData.bs_giperzaryad = document.getElementById('bs_giperzaryad').value;
+                formData.bs_bp = document.getElementById('bs_bp').value;
+                formData.bs_bp_plus = document.getElementById('bs_bp_plus').value;
+            } else if (currentGame === 'pubg') {
+                formData.pubg_lvl = document.getElementById('pubg_lvl').value;
+                formData.pubg_rank = document.getElementById('pubg_rank').value;
+                formData.pubg_rp = document.getElementById('pubg_rp').value;
+            } else if (currentGame === 'coc') {
+                formData.coc_th = document.getElementById('coc_th').value;
+                formData.coc_lvl = document.getElementById('coc_lvl').value;
+                formData.coc_heroes = document.getElementById('coc_heroes').value;
+            }
+
+            setTimeout(() => {
+                try {
+                    tg.sendData(JSON.stringify(formData));
+                } catch (e) {
+                    // Игнорируем внутренние ошибки окружения
+                }
+                overlay.classList.add('pointer-events-none', 'opacity-0');
+                tg.close(); // Безопасно закрываем приложение, гарантируя отправку данных боту
+            }, 1200);
+        }
+
+        changeLanguage('uz');
+    </script>
+</body>
+</html>
